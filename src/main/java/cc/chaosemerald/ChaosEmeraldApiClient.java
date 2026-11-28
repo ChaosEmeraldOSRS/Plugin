@@ -1,7 +1,11 @@
 package cc.chaosemerald;
 
+import cc.chaosemerald.panel.data.OutfitRecord;
 import cc.chaosemerald.panel.data.PanelRecord;
+import cc.chaosemerald.trackers.accountsync.AccountSyncRecord;
+import cc.chaosemerald.trackers.achievementdiary.AchievementDiaryRecord;
 import cc.chaosemerald.trackers.collection.CollectionLogRecord;
+import cc.chaosemerald.trackers.combattask.CombatTaskRecord;
 import cc.chaosemerald.trackers.loot.barrows.BarrowsChestRecord;
 import cc.chaosemerald.trackers.loot.clues.ClueCasketRecord;
 import cc.chaosemerald.trackers.clanbroadcast.ClanBroadcastRecord;
@@ -9,6 +13,7 @@ import cc.chaosemerald.trackers.loot.LootRecord;
 import cc.chaosemerald.trackers.loot.raids.RaidCompletionRecord;
 import cc.chaosemerald.trackers.loot.moons.LunarChestRecord;
 import cc.chaosemerald.trackers.pet.PetRecord;
+import cc.chaosemerald.trackers.quest.QuestRecord;
 import cc.chaosemerald.trackers.xp.XPRecord;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
@@ -109,21 +114,35 @@ public class ChaosEmeraldApiClient {
 
 
     public void sendClueCasketPayload(ClueCasketRecord record){
-        if(!config.sendLoot())
-            return;
-
         post("v1/clue-casket", record);
     }
 
     public void sendRaidCompletionPayload(RaidCompletionRecord record){
-        if(!config.sendLoot())
-            return;
-
         post("v1/raid-complete", record);
     }
 
     public void sendHeartbeat(){
         post("v1/heartbeat", new JsonObject());
+    }
+
+    public void sendQuestPayload(QuestRecord record){
+        post("v1/quest", record);
+    }
+
+    public void sendCombatTaskPayload(CombatTaskRecord record){
+        post("v1/combat-task", record);
+    }
+
+    public void sendAchievementDiaryPayload(AchievementDiaryRecord record){
+        post("v1/diary", record);
+    }
+
+    public void sendAccountSyncPayload(AccountSyncRecord record){
+        post("v1/account-sync", record);
+    }
+
+    public void sendOutfitPayload(OutfitRecord record){
+        post("v1/outfit", record);
     }
     // END POST Requests
 

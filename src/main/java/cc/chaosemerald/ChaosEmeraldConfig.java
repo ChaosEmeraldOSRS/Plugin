@@ -60,6 +60,39 @@ public interface ChaosEmeraldConfig extends Config {
     default boolean sendXP(){
         return false;
     }
+
+    @ConfigItem(
+        keyName = "sendCombatAchievements",
+        name = "Send Combat Achievements",
+        description = "Send Combat Achievements on completion",
+        section = websiteDataSection,
+        position = 4
+    )
+    default boolean sendCombatAchievements(){
+        return false;
+    }
+
+    @ConfigItem(
+        keyName = "sendAchievementDiaries",
+        name = "Send Achievement Diaries",
+        description = "Send Achievement Diaries on completion",
+        section = websiteDataSection,
+        position = 5
+    )
+    default boolean sendAchievementDiaries(){
+        return false;
+    }
+
+    @ConfigItem(
+        keyName = "sendQuests",
+        name = "Send Quests",
+        description = "Send Quests on completion",
+        section = websiteDataSection,
+        position = 6
+    )
+    default boolean sendQuests(){
+        return false;
+    }
     // End Website Sharing
 
     // Sidebar

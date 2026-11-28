@@ -15,7 +15,7 @@ import java.awt.image.BufferedImage;
 
 public class ProfileSection extends JPanel {
 
-    public ProfileSection(ImageLoader imageLoader, ProfileRecord profile, String statusText){
+    public ProfileSection(ImageLoader imageLoader, ProfileRecord profile, String statusText, Runnable onSaveOutfit){
         setLayout(new BorderLayout(7, 7));
         setBackground(ColorScheme.DARKER_GRAY_COLOR);
         setBorder(new EmptyBorder(10, 10, 10, 10));
@@ -89,8 +89,22 @@ public class ProfileSection extends JPanel {
 
             south.add(bar, BorderLayout.NORTH);
 
-            JButton saveOutfitButton = new JButton("Save worn gear to your web profile");
+            String buttonText = "Save worn gear to your CE profile";
+            JButton saveOutfitButton = new JButton(buttonText);
             saveOutfitButton.setBackground(ColorScheme.DARK_GRAY_COLOR);
+            saveOutfitButton.addActionListener(e -> {
+                onSaveOutfit.run();
+
+                saveOutfitButton.setText("Saved! Open the website to view.");
+                saveOutfitButton.setEnabled(false);
+
+                Timer reset = new Timer(5000, t -> {
+                    saveOutfitButton.setText(buttonText);
+                    saveOutfitButton.setEnabled(true);
+                });
+                reset.setRepeats(false);
+                reset.start();
+            });
             south.add(saveOutfitButton, BorderLayout.SOUTH);
 
             add(south, BorderLayout.SOUTH);

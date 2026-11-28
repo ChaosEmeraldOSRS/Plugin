@@ -3,13 +3,17 @@ package cc.chaosemerald;
 import cc.chaosemerald.panel.ChaosEmeraldPanel;
 import cc.chaosemerald.trackers.HeartbeatTracker;
 import cc.chaosemerald.trackers.Tracker;
+import cc.chaosemerald.trackers.accountsync.AccountSyncTracker;
+import cc.chaosemerald.trackers.achievementdiary.AchievementDiaryTracker;
 import cc.chaosemerald.trackers.collection.CollectionLogTracker;
+import cc.chaosemerald.trackers.combattask.CombatTaskTracker;
 import cc.chaosemerald.trackers.loot.barrows.BarrowsTracker;
 import cc.chaosemerald.trackers.loot.clues.ClueTracker;
 import cc.chaosemerald.trackers.clanbroadcast.ClanBroadcastTracker;
 import cc.chaosemerald.trackers.loot.LootTracker;
 import cc.chaosemerald.trackers.loot.moons.MoonsTracker;
 import cc.chaosemerald.trackers.pet.PetTracker;
+import cc.chaosemerald.trackers.quest.QuestTracker;
 import cc.chaosemerald.trackers.xp.XPTracker;
 import com.google.inject.Provides;
 import javax.inject.Inject;
@@ -79,6 +83,18 @@ public class ChaosEmeraldPlugin extends Plugin {
     private PetTracker petTracker;
 
     @Inject
+    private CombatTaskTracker combatTaskTracker;
+
+    @Inject
+    private QuestTracker questTracker;
+
+    @Inject
+    private AchievementDiaryTracker achievementDiaryTracker;
+
+    @Inject
+    private AccountSyncTracker accountSyncTracker;
+
+    @Inject
     private Client client;
 
     private boolean reloadPanel;
@@ -86,6 +102,8 @@ public class ChaosEmeraldPlugin extends Plugin {
 
     @Override
     protected void startUp() throws Exception {
+        registerTracker(accountSyncTracker);
+
         if(config.sendLoot()){
             registerLoot();
         }
@@ -94,6 +112,15 @@ public class ChaosEmeraldPlugin extends Plugin {
         }
         if(config.sendXP()) {
             registerTracker(xpTracker);
+        }
+        if(config.sendCombatAchievements()){
+            registerTracker(combatTaskTracker);
+        }
+        if(config.sendAchievementDiaries()){
+            registerTracker(achievementDiaryTracker);
+        }
+        if(config.sendQuests()){
+            registerTracker(questTracker);
         }
 
         checkHeartbeatRegistration();
@@ -112,9 +139,13 @@ public class ChaosEmeraldPlugin extends Plugin {
 
     @Override
     protected void shutDown() throws Exception {
+        unregisterTracker(accountSyncTracker);
         unregisterLoot();
         unregisterTracker(broadcastTracker);
         unregisterTracker(xpTracker);
+        unregisterTracker(combatTaskTracker);
+        unregisterTracker(achievementDiaryTracker);
+        unregisterTracker(questTracker);
         unregisterTracker(heartbeatTracker);
 
         unloadPanel();
@@ -130,10 +161,11 @@ public class ChaosEmeraldPlugin extends Plugin {
     }
 
     public void checkHeartbeatRegistration(){
-        // only load heartbeat if any tracker is enabled
         if(!config.sendLoot()
             && !config.sendXP()
-            && !config.sendClanBroadcasts()
+            && !config.sendQuests()
+            && !config.sendAchievementDiaries()
+            && !config.sendCombatAchievements()
         ){
             unregisterTracker(heartbeatTracker);
         }else{
@@ -178,6 +210,27 @@ public class ChaosEmeraldPlugin extends Plugin {
                     registerTracker(broadcastTracker);
                 }else{
                     unregisterTracker(broadcastTracker);
+                }
+                break;
+            case "sendCombatAchievements":
+                if(config.sendCombatAchievements()) {
+                    registerTracker(combatTaskTracker);
+                }else{
+                    unregisterTracker(combatTaskTracker);
+                }
+                break;
+            case "sendAchievementDiaries":
+                if(config.sendAchievementDiaries()) {
+                    registerTracker(achievementDiaryTracker);
+                }else{
+                    unregisterTracker(achievementDiaryTracker);
+                }
+                break;
+            case "sendQuests":
+                if(config.sendQuests()) {
+                    registerTracker(questTracker);
+                }else{
+                    unregisterTracker(questTracker);
                 }
                 break;
         }

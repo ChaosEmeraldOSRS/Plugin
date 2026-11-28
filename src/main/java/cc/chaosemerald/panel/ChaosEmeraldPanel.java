@@ -6,8 +6,14 @@ import cc.chaosemerald.panel.content.EventsPanel;
 import cc.chaosemerald.panel.content.MessageSection;
 import cc.chaosemerald.panel.content.ProfileSection;
 import cc.chaosemerald.panel.data.ImageLoader;
+import cc.chaosemerald.panel.data.OutfitRecord;
 import cc.chaosemerald.panel.data.PanelRecord;
 import cc.chaosemerald.panel.data.ProfileRecord;
+import net.runelite.api.ChatMessageType;
+import net.runelite.api.Client;
+import net.runelite.api.Player;
+import net.runelite.api.PlayerComposition;
+import net.runelite.client.callback.ClientThread;
 import net.runelite.client.ui.PluginPanel;
 import net.runelite.client.ui.components.materialtabs.MaterialTab;
 import net.runelite.client.ui.components.materialtabs.MaterialTabGroup;
@@ -21,6 +27,8 @@ public class ChaosEmeraldPanel extends PluginPanel {
 
     private final ImageLoader imageLoader;
     private final ChaosEmeraldApiClient apiClient;
+    private final Client client;
+    private final ClientThread clientThread;
 
     private final JPanel profileContainer = new JPanel(new BorderLayout());
     private final JPanel eventsContainer = new JPanel(new BorderLayout());
@@ -30,11 +38,13 @@ public class ChaosEmeraldPanel extends PluginPanel {
     private final JButton reloadButton = new JButton("Reload");
 
     @Inject
-    ChaosEmeraldPanel(ImageLoader imageLoader, ChaosEmeraldApiClient apiClient){
+    ChaosEmeraldPanel(ImageLoader imageLoader, ChaosEmeraldApiClient apiClient, Client client, ClientThread clientThread){
         super(false);
 
         this.imageLoader = imageLoader;
         this.apiClient = apiClient;
+        this.client = client;
+        this.clientThread = clientThread;
 
         setLayout(new BorderLayout());
         setBorder(new EmptyBorder(0, 0, 0, 0));
@@ -47,6 +57,25 @@ public class ChaosEmeraldPanel extends PluginPanel {
     public void onActivate(){
         showTabsLoading();
         reloadPanel();
+    }
+
+    private void saveOutfitForWebsite(){
+        clientThread.invoke(() -> {
+            Player p = client.getLocalPlayer();
+            if(p == null || p.getPlayerComposition() == null)
+                return;
+
+            PlayerComposition build = p.getPlayerComposition();
+
+            OutfitRecord record = new OutfitRecord(
+                build.getGender(),
+                build.getEquipmentIds(),
+                build.getColors()
+            );
+
+            apiClient.sendOutfitPayload(record);
+            client.addChatMessage(ChatMessageType.CONSOLE, "", "[ChaosEmerald] Your worn gear has been saved as an outfit. Open the ChaosEmerald website to set it on your profile!", null);
+        });
     }
 
     private void reloadPanel(){
@@ -62,7 +91,7 @@ public class ChaosEmeraldPanel extends PluginPanel {
 
     private void showPanelLoading(){
         ProfileRecord loadingRecord = ProfileRecord.empty("Loading...");
-        updateContainer(profileContainer, new ProfileSection(imageLoader, loadingRecord, "Please wait"));
+        updateContainer(profileContainer, new ProfileSection(imageLoader, loadingRecord, "Please wait", this::saveOutfitForWebsite));
 
         showTabsLoading();
     }
@@ -83,11 +112,11 @@ public class ChaosEmeraldPanel extends PluginPanel {
         ProfileRecord profile = record.getProfile();
         if(profile != null) {
             if(!profile.equals(lastFoundProfile)) {
-                updateContainer(profileContainer, new ProfileSection(imageLoader, profile, "Clan profile not found."));
+                updateContainer(profileContainer, new ProfileSection(imageLoader, profile, "Clan profile not found.", this::saveOutfitForWebsite));
                 this.lastFoundProfile = profile;
             }
         }else if(lastFoundProfile == null){
-            updateContainer(profileContainer, new ProfileSection(imageLoader, ProfileRecord.empty("Not logged in"), "Log in to see your clan profile"));
+            updateContainer(profileContainer, new ProfileSection(imageLoader, ProfileRecord.empty("Not logged in"), "Log in to see your clan profile", this::saveOutfitForWebsite));
         }
     }
 
@@ -99,7 +128,7 @@ public class ChaosEmeraldPanel extends PluginPanel {
         updateContainer(dropsContainer, new MessageSection("Couldn't reach the configured website.", ""));
 
         if(lastFoundProfile == null)
-            updateContainer(profileContainer, new ProfileSection(imageLoader, ProfileRecord.empty("Couldn't reach website"), "Reload to try again."));
+            updateContainer(profileContainer, new ProfileSection(imageLoader, ProfileRecord.empty("Couldn't reach website"), "Reload to try again.", this::saveOutfitForWebsite));
     }
 
     private void buildPanel(){
