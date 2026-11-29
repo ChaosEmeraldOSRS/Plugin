@@ -17,6 +17,8 @@ import cc.chaosemerald.trackers.quest.QuestTracker;
 import cc.chaosemerald.trackers.xp.XPTracker;
 import com.google.inject.Provides;
 import javax.inject.Inject;
+
+import lombok.extern.slf4j.Slf4j;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.EventBus;
 import net.runelite.client.eventbus.Subscribe;
@@ -37,6 +39,7 @@ import java.awt.image.BufferedImage;
 import java.util.HashSet;
 import java.util.Set;
 
+@Slf4j
 @PluginDescriptor(
     name = "ChaosEmerald",
     description = "Helper for the ChaosEmerald clan website.",
@@ -51,6 +54,7 @@ public class ChaosEmeraldPlugin extends Plugin {
     private ClientToolbar clientToolbar;
     private ChaosEmeraldPanel panel;
     private NavigationButton navButton;
+    private boolean loggedIn;
 
     @Inject
     private EventBus eventBus;
@@ -229,8 +233,13 @@ public class ChaosEmeraldPlugin extends Plugin {
 
     @Subscribe
     public void onGameStateChanged(GameStateChanged e){
-        if(e.getGameState() == GameState.LOGGED_IN)
+        GameState state = e.getGameState();
+        if(state == GameState.LOGGED_IN && !loggedIn){
+            loggedIn = true;
             reloadPanel = true;
+        }else if(state == GameState.LOGIN_SCREEN || state == GameState.HOPPING){
+            loggedIn = false;
+        }
     }
 
     @Subscribe
