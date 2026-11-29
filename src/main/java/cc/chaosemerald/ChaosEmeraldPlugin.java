@@ -1,5 +1,7 @@
 package cc.chaosemerald;
 
+import cc.chaosemerald.command.ConfigImport;
+import cc.chaosemerald.command.EventCommands;
 import cc.chaosemerald.panel.ChaosEmeraldPanel;
 import cc.chaosemerald.heartbeat.HeartbeatTracker;
 import cc.chaosemerald.trackers.Tracker;
@@ -99,6 +101,12 @@ public class ChaosEmeraldPlugin extends Plugin {
     private AccountSyncTracker accountSyncTracker;
 
     @Inject
+    private ConfigImport configImport;
+
+    @Inject
+    private EventCommands eventCommands;
+
+    @Inject
     private Client client;
 
     private boolean reloadPanel;
@@ -106,9 +114,11 @@ public class ChaosEmeraldPlugin extends Plugin {
 
     @Override
     protected void startUp() throws Exception {
-        syncTrackers();
+        eventBus.register(configImport);
 
+        syncTrackers();
         loadPanel();
+        eventCommands.registerCommands();
     }
 
     @Override
@@ -121,7 +131,9 @@ public class ChaosEmeraldPlugin extends Plugin {
         unregisterTracker(achievementDiaryTracker);
         unregisterTracker(questTracker);
         unregisterTracker(heartbeatTracker);
+        eventBus.unregister(configImport);
 
+        eventCommands.unregisterCommands();
         unloadPanel();
     }
 

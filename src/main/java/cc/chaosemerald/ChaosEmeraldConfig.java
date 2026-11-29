@@ -29,7 +29,7 @@ public interface ChaosEmeraldConfig extends Config {
 
     @ConfigItem(
         keyName = "dataSharing",
-        name = "Send Data to the Website URL",
+        name = "Data Sharing",
         description = "Send any data that is checked below to the configured website URL.",
         warning = "This sends your RSN, IP address and the game data you turn on below to the configured website, which is not controlled or verified by RuneLite developers.",
         section = websiteDataSection,
