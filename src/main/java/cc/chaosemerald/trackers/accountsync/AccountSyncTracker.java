@@ -70,12 +70,12 @@ public class AccountSyncTracker implements Tracker {
 
     @Subscribe
     public void onMenuEntryAdded(MenuEntryAdded e){
-        if(e.getActionParam1() != InterfaceID.Collection.SEARCH_TOGGLE || !e.getOption().equals("Search"))
+        if(e.getActionParam1() != InterfaceID.Collection.BURGER_BTN_MENU)
             return;
 
         client.getMenu().createMenuEntry(-1)
-                .setOption("CE Sync")
-                .setTarget("<col=00ff00>ChaosEmerald</col>")
+                .setOption("[ChaosEmerald]")
+                .setTarget("<col=00ff00>Sync Profile</col>")
                 .setType(MenuAction.RUNELITE)
                 .onClick(entry -> sync());
     }

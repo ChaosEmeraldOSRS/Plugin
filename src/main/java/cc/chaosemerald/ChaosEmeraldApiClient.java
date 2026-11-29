@@ -20,6 +20,7 @@ import com.google.gson.JsonObject;
 import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.Client;
 import net.runelite.api.Player;
+import net.runelite.api.PlayerComposition;
 import net.runelite.api.clan.ClanChannel;
 import okhttp3.*;
 
@@ -162,6 +163,10 @@ public class ChaosEmeraldApiClient {
         JsonObject json = gson.toJsonTree(payload).getAsJsonObject();
         json.addProperty("id", UUID.randomUUID().toString());
 
+        OutfitRecord p = currentPlayerLook();
+        if(p != null)
+            json.add("composition", gson.toJsonTree(p));
+
         RequestBody body = RequestBody.create(JSON, gson.toJson(json));
 
         Request request = getPlayerDetails(url).post(body).build();
@@ -238,6 +243,24 @@ public class ChaosEmeraldApiClient {
             builder.header("X-World-Type", worldTypes);
 
         return builder;
+    }
+
+    // Player avatar
+    @Nullable
+    public OutfitRecord currentPlayerLook(){
+        Player p = client.getLocalPlayer();
+        if(p == null || p.getPlayerComposition() == null)
+            return null;
+
+        PlayerComposition look = p.getPlayerComposition();
+
+        OutfitRecord record = new OutfitRecord(
+            look.getGender(),
+            look.getEquipmentIds(),
+            look.getColors()
+        );
+
+        return record;
     }
 
 }

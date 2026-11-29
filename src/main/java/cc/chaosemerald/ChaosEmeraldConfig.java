@@ -7,18 +7,6 @@ public interface ChaosEmeraldConfig extends Config {
 
     String GROUP = "ChaosEmerald";
 
-    // Base URL
-    @ConfigItem(
-        keyName = "baseUrl",
-        name = "Website URL",
-        description = "The website the plugin talks to. Keep as default!"
-    )
-
-    default String baseUrl(){
-        return "https://plugin.chaosemerald.cc";
-    }
-    // End Base URL
-
     // Website Sharing
     @ConfigSection(
         name = "Website Sharing",
@@ -28,11 +16,35 @@ public interface ChaosEmeraldConfig extends Config {
     String websiteDataSection = "websiteSharing";
 
     @ConfigItem(
-        keyName = "sendLoot",
-        name = "Send Loot",
-        description = "Send the loot source, kill count, items gained and gear worn whenever you receive loot",
+        keyName = "baseUrl",
+        name = "Website URL",
+        description = "The website the plugin sends data. Keep as default!",
         section = websiteDataSection,
         position = 1
+    )
+
+    default String baseUrl(){
+        return "https://plugin.chaosemerald.cc";
+    }
+
+    @ConfigItem(
+        keyName = "dataSharing",
+        name = "Send Data to the Website URL",
+        description = "Send any data that is checked below to the configured website URL.",
+        warning = "This sends your RSN, IP address and the game data you turn on below to the configured website, which is not controlled or verified by RuneLite developers.",
+        section = websiteDataSection,
+        position = 2
+    )
+    default boolean dataSharing(){
+        return false;
+    }
+
+    @ConfigItem(
+        keyName = "sendLoot",
+        name = "Loot",
+        description = "Send loot logs to the configured url when data sharing is enabled.",
+        section = websiteDataSection,
+        position = 3
     )
     default boolean sendLoot(){
         return false;
@@ -40,11 +52,10 @@ public interface ChaosEmeraldConfig extends Config {
 
     @ConfigItem(
         keyName = "sendClanBroadcasts",
-        name = "Send Clan Broadcasts",
-        description = "Send any clan broadcasts seen in the chat",
+        name = "Clan Broadcasts",
+        description = "Send any clan broadcasts seen in the chat when data sharing is enabled.",
         section = websiteDataSection,
-        position = 2,
-        warning = "This setting sends ALL clan broadcasts to the website which helps track coffer deposits and collection logs. It does not send clan player messages."
+        position = 4
     )
     default boolean sendClanBroadcasts(){
         return false;
@@ -52,10 +63,10 @@ public interface ChaosEmeraldConfig extends Config {
 
     @ConfigItem(
         keyName = "sendXP",
-        name = "Send Levels and XP",
-        description = "Send Levels and XP every 3 minutes",
+        name = "Levels / XP",
+        description = "Send Levels and XP every minute for SOTW when data sharing is enabled.",
         section = websiteDataSection,
-        position = 3
+        position = 5
     )
     default boolean sendXP(){
         return false;
@@ -63,10 +74,10 @@ public interface ChaosEmeraldConfig extends Config {
 
     @ConfigItem(
         keyName = "sendCombatAchievements",
-        name = "Send Combat Achievements",
-        description = "Send Combat Achievements on completion",
+        name = "Combat Achievements",
+        description = "Send Combat Achievements on completion when data sharing is enabled.",
         section = websiteDataSection,
-        position = 4
+        position = 6
     )
     default boolean sendCombatAchievements(){
         return false;
@@ -74,10 +85,10 @@ public interface ChaosEmeraldConfig extends Config {
 
     @ConfigItem(
         keyName = "sendAchievementDiaries",
-        name = "Send Achievement Diaries",
-        description = "Send Achievement Diaries on completion",
+        name = "Achievement Diaries",
+        description = "Send Achievement Diaries on completion when data sharing is enabled.",
         section = websiteDataSection,
-        position = 5
+        position = 7
     )
     default boolean sendAchievementDiaries(){
         return false;
@@ -85,10 +96,10 @@ public interface ChaosEmeraldConfig extends Config {
 
     @ConfigItem(
         keyName = "sendQuests",
-        name = "Send Quests",
-        description = "Send Quests on completion",
+        name = "Quests",
+        description = "Send Quests on completion when data sharing is enabled.",
         section = websiteDataSection,
-        position = 6
+        position = 8
     )
     default boolean sendQuests(){
         return false;
