@@ -1,7 +1,8 @@
-package cc.chaosemerald.trackers;
+package cc.chaosemerald.heartbeat;
 
 import cc.chaosemerald.ChaosEmeraldConfig;
 import cc.chaosemerald.ChaosEmeraldApiClient;
+import cc.chaosemerald.trackers.Tracker;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
 import net.runelite.api.events.GameStateChanged;
@@ -31,7 +32,7 @@ public class HeartbeatTracker implements Tracker {
 
     @Subscribe
     public void onGameTick(GameTick e){
-        if(!config.sendLoot() || client.getGameState() != GameState.LOGGED_IN || client.getLocalPlayer() == null)
+        if(client.getGameState() != GameState.LOGGED_IN || client.getLocalPlayer() == null)
             return;
 
         int now = client.getTickCount();
@@ -39,7 +40,29 @@ public class HeartbeatTracker implements Tracker {
             return;
 
         lastCheckInTick = now;
-        apiClient.sendHeartbeat();
+        apiClient.sendHeartbeatPayload(build(true));
+    }
+
+    private HeartbeatRecord build(boolean sharing){
+        return new HeartbeatRecord(new HeartbeatRecord.Settings(
+            sharing && config.sendLoot(),
+            sharing && config.sendXP(),
+            sharing && config.sendQuests(),
+            sharing && config.sendCombatAchievements(),
+            sharing && config.sendAchievementDiaries(),
+            sharing && config.sendClanBroadcasts()
+        ));
+    }
+
+    public void sendNow(){
+        lastCheckInTick = -1;
+    }
+
+    @Override
+    public void onDisable(){
+        if(client.getGameState() == GameState.LOGGED_IN)
+            apiClient.sendHeartbeatPayload(build(false));
+        lastCheckInTick = -1;
     }
 
     @Subscribe

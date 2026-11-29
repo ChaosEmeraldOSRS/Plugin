@@ -1,5 +1,6 @@
 package cc.chaosemerald;
 
+import cc.chaosemerald.heartbeat.HeartbeatRecord;
 import cc.chaosemerald.panel.data.OutfitRecord;
 import cc.chaosemerald.panel.data.PanelRecord;
 import cc.chaosemerald.trackers.accountsync.AccountSyncRecord;
@@ -122,10 +123,6 @@ public class ChaosEmeraldApiClient {
         post("v1/raid-complete", record);
     }
 
-    public void sendHeartbeat(){
-        post("v1/heartbeat", new JsonObject());
-    }
-
     public void sendQuestPayload(QuestRecord record){
         post("v1/quest", record);
     }
@@ -144,6 +141,10 @@ public class ChaosEmeraldApiClient {
 
     public void sendOutfitPayload(OutfitRecord record){
         post("v1/outfit", record);
+    }
+
+    public void sendHeartbeatPayload(HeartbeatRecord record){
+        post("v1/heartbeat", record);
     }
     // END POST Requests
 

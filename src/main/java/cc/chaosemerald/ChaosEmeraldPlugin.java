@@ -1,7 +1,7 @@
 package cc.chaosemerald;
 
 import cc.chaosemerald.panel.ChaosEmeraldPanel;
-import cc.chaosemerald.trackers.HeartbeatTracker;
+import cc.chaosemerald.heartbeat.HeartbeatTracker;
 import cc.chaosemerald.trackers.Tracker;
 import cc.chaosemerald.trackers.accountsync.AccountSyncTracker;
 import cc.chaosemerald.trackers.achievementdiary.AchievementDiaryTracker;
@@ -102,39 +102,9 @@ public class ChaosEmeraldPlugin extends Plugin {
 
     @Override
     protected void startUp() throws Exception {
-        registerTracker(accountSyncTracker);
-
-        if(config.sendLoot()){
-            registerLoot();
-        }
-        if(config.sendClanBroadcasts()) {
-            registerTracker(broadcastTracker);
-        }
-        if(config.sendXP()) {
-            registerTracker(xpTracker);
-        }
-        if(config.sendCombatAchievements()){
-            registerTracker(combatTaskTracker);
-        }
-        if(config.sendAchievementDiaries()){
-            registerTracker(achievementDiaryTracker);
-        }
-        if(config.sendQuests()){
-            registerTracker(questTracker);
-        }
-
-        checkHeartbeatRegistration();
+        syncTrackers();
 
         loadPanel();
-    }
-
-    public void registerLoot(){
-        registerTracker(lootTracker);
-        registerTracker(moonsTracker);
-        registerTracker(barrowsTracker);
-        registerTracker(clueTracker);
-        registerTracker(collectionLogTracker);
-        registerTracker(petTracker);
     }
 
     @Override
@@ -160,19 +130,6 @@ public class ChaosEmeraldPlugin extends Plugin {
         unregisterTracker(petTracker);
     }
 
-    public void checkHeartbeatRegistration(){
-        if(!config.sendLoot()
-            && !config.sendXP()
-            && !config.sendQuests()
-            && !config.sendAchievementDiaries()
-            && !config.sendCombatAchievements()
-        ){
-            unregisterTracker(heartbeatTracker);
-        }else{
-            registerTracker(heartbeatTracker);
-        }
-    }
-
     @Provides
     ChaosEmeraldConfig provideConfig(ConfigManager configManager){
         return configManager.getConfig(ChaosEmeraldConfig.class);
@@ -183,55 +140,15 @@ public class ChaosEmeraldPlugin extends Plugin {
         if(!e.getGroup().equals(ChaosEmeraldConfig.GROUP))
             return;
 
-        checkHeartbeatRegistration();
-
         switch(e.getKey()){
             case "showSidebar":
             case "sidebarPriority":
                 unloadPanel();
                 loadPanel();
                 break;
-            case "sendLoot":
-                if(config.sendLoot()) {
-                    registerLoot();
-                }else{
-                    unregisterLoot();
-                }
-                break;
-            case "sendXP":
-                if(config.sendXP()) {
-                    registerTracker(xpTracker);
-                }else{
-                    unregisterTracker(xpTracker);
-                }
-                break;
-            case "sendClanBroadcasts":
-                if(config.sendClanBroadcasts()) {
-                    registerTracker(broadcastTracker);
-                }else{
-                    unregisterTracker(broadcastTracker);
-                }
-                break;
-            case "sendCombatAchievements":
-                if(config.sendCombatAchievements()) {
-                    registerTracker(combatTaskTracker);
-                }else{
-                    unregisterTracker(combatTaskTracker);
-                }
-                break;
-            case "sendAchievementDiaries":
-                if(config.sendAchievementDiaries()) {
-                    registerTracker(achievementDiaryTracker);
-                }else{
-                    unregisterTracker(achievementDiaryTracker);
-                }
-                break;
-            case "sendQuests":
-                if(config.sendQuests()) {
-                    registerTracker(questTracker);
-                }else{
-                    unregisterTracker(questTracker);
-                }
+            default:
+                syncTrackers();
+                heartbeatTracker.sendNow();
                 break;
         }
     }
@@ -252,6 +169,35 @@ public class ChaosEmeraldPlugin extends Plugin {
         eventBus.unregister(tracker);
         trackerRegistry.remove(tracker);
         tracker.onDisable();
+    }
+
+    private void setTracker(Tracker tracker, boolean state){
+        if(state){
+            registerTracker(tracker);
+        }else{
+            unregisterTracker(tracker);
+        }
+    }
+
+    private void syncTrackers(){
+        boolean sharing = config.dataSharing();
+        boolean loot = sharing && config.sendLoot();
+
+        setTracker(accountSyncTracker, sharing);
+        setTracker(broadcastTracker, sharing && config.sendClanBroadcasts());
+        setTracker(xpTracker, sharing && config.sendXP());
+        setTracker(combatTaskTracker, sharing && config.sendCombatAchievements());
+        setTracker(achievementDiaryTracker, sharing && config.sendAchievementDiaries());
+        setTracker(questTracker, sharing && config.sendQuests());
+
+        setTracker(lootTracker, loot);
+        setTracker(moonsTracker, loot);
+        setTracker(barrowsTracker, loot);
+        setTracker(clueTracker, loot);
+        setTracker(collectionLogTracker, loot);
+        setTracker(petTracker, loot);
+
+        setTracker(heartbeatTracker, sharing);
     }
 
     private void loadPanel(){
