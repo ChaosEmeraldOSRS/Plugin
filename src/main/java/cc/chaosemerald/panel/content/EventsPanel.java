@@ -2,6 +2,7 @@ package cc.chaosemerald.panel.content;
 
 import cc.chaosemerald.panel.data.EventRecord;
 import cc.chaosemerald.panel.data.ImageLoader;
+import cc.chaosemerald.panel.data.OTWEventRecord;
 import cc.chaosemerald.panel.data.PanelRecord;
 
 import javax.swing.*;
@@ -10,7 +11,7 @@ import java.awt.*;
 
 public class EventsPanel extends JPanel {
 
-    public EventsPanel(ImageLoader imageLoader, PanelRecord record){
+    public EventsPanel(ImageLoader imageLoader, PanelRecord record, OTWEventRecord botw, OTWEventRecord sotw){
         setLayout(new BorderLayout(7, 7));
         setBorder(new EmptyBorder(6, 6, 6, 6));
 
@@ -18,10 +19,14 @@ public class EventsPanel extends JPanel {
         eventPanelList.setLayout(new BoxLayout(eventPanelList, BoxLayout.Y_AXIS));
         eventPanelList.setOpaque(false);
 
-        eventPanelList.add(new OTWSection(imageLoader, record.getBossOfTheWeek()));
-        eventPanelList.add(Box.createVerticalStrut(8));
-        eventPanelList.add(new OTWSection(imageLoader, record.getSkillOfTheWeek()));
-        eventPanelList.add(Box.createVerticalStrut(8));
+        if(botw != null){
+            eventPanelList.add(new OTWSection(imageLoader, botw));
+            eventPanelList.add(Box.createVerticalStrut(8));
+        }
+        if(sotw != null){
+            eventPanelList.add(new OTWSection(imageLoader, sotw));
+            eventPanelList.add(Box.createVerticalStrut(8));
+        }
 
         for(EventRecord eventRecord : record.getEvents()){
             eventPanelList.add(new EventSection(imageLoader, eventRecord));

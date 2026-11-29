@@ -5,10 +5,7 @@ import cc.chaosemerald.panel.content.DropsPanel;
 import cc.chaosemerald.panel.content.EventsPanel;
 import cc.chaosemerald.panel.content.MessageSection;
 import cc.chaosemerald.panel.content.ProfileSection;
-import cc.chaosemerald.panel.data.ImageLoader;
-import cc.chaosemerald.panel.data.OutfitRecord;
-import cc.chaosemerald.panel.data.PanelRecord;
-import cc.chaosemerald.panel.data.ProfileRecord;
+import cc.chaosemerald.panel.data.*;
 import net.runelite.api.ChatMessageType;
 import net.runelite.api.Client;
 import net.runelite.api.Player;
@@ -36,6 +33,9 @@ public class ChaosEmeraldPanel extends PluginPanel {
 
     private ProfileRecord lastFoundProfile;
     private final JButton reloadButton = new JButton("Reload");
+
+    private OTWEventRecord lastBOTW;
+    private OTWEventRecord lastSOTW;
 
     @Inject
     ChaosEmeraldPanel(ImageLoader imageLoader, ChaosEmeraldApiClient apiClient, Client client, ClientThread clientThread){
@@ -106,7 +106,12 @@ public class ChaosEmeraldPanel extends PluginPanel {
         reloadButton.setEnabled(true);
         reloadButton.setText("Reload");
 
-        updateContainer(eventsContainer, new EventsPanel(imageLoader, record));
+        if(record.getBossOfTheWeek() != null)
+            lastBOTW = record.getBossOfTheWeek();
+        if(record.getSkillOfTheWeek() != null)
+            lastSOTW = record.getSkillOfTheWeek();
+
+        updateContainer(eventsContainer, new EventsPanel(imageLoader, record, lastBOTW, lastSOTW));
         updateContainer(dropsContainer, new DropsPanel(imageLoader, record));
 
         ProfileRecord profile = record.getProfile();
