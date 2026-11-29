@@ -90,7 +90,7 @@ public class XPTracker implements Tracker {
                 return;
             }
         }
-        if(changed.isEmpty() || Duration.between(lastSent, Instant.now()).toMinutes() < 3)
+        if(changed.isEmpty() || Duration.between(lastSent, Instant.now()).toMinutes() < 1)
             return;
 
         sendBatch();

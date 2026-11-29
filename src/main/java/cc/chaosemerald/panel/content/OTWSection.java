@@ -52,28 +52,39 @@ public class OTWSection extends JPanel {
         eventHeader.add(eventDetails, BorderLayout.CENTER);
         add(eventHeader, BorderLayout.NORTH);
 
-        // Top 3 Leaderboard
+        // Top 5 Leaderboard
         JPanel leaderboard = new JPanel(new GridLayout(0, 1, 0, 3));
         leaderboard.setOpaque(false);
 
         for(OTWEventRecord.Standing row : record.getTop()){
-            JPanel rowPanel = new JPanel(new BorderLayout());
-            rowPanel.setBorder(new EmptyBorder(2, 4, 2, 4));
-            rowPanel.setBackground(ColorScheme.DARK_GRAY_COLOR);
-
-            JLabel rsn = new JLabel(row.getRank() + ". " + row.getRsn());
-            rsn.setForeground(ColorScheme.LIGHT_GRAY_COLOR.brighter());
-
-            JLabel gains = new JLabel(row.getGainedText());
-            gains.setForeground(ColorScheme.MEDIUM_GRAY_COLOR.brighter().brighter());
-
-            rowPanel.add(rsn, BorderLayout.WEST);
-            rowPanel.add(gains, BorderLayout.EAST);
+            JPanel rowPanel = leaderboardRow(row);
 
             leaderboard.add(rowPanel);
         }
 
+        OTWEventRecord.Standing you = record.getYou();
+        if(you != null && you.getRank() > record.getTop().size()){
+            leaderboard.add(leaderboardRow(you));
+        }
+
         add(leaderboard, BorderLayout.CENTER);
+    }
+
+    private JPanel leaderboardRow(OTWEventRecord.Standing row){
+        JPanel rowPanel = new JPanel(new BorderLayout());
+        rowPanel.setBorder(new EmptyBorder(2, 4, 2, 4));
+        rowPanel.setBackground(ColorScheme.DARK_GRAY_COLOR);
+
+        JLabel rsn = new JLabel(row.getRank() + ". " + row.getRsn());
+        rsn.setForeground(row.isYou() ? ColorScheme.BRAND_ORANGE : ColorScheme.LIGHT_GRAY_COLOR.brighter());
+
+        JLabel gains = new JLabel(row.getGainedText());
+        gains.setForeground(row.isYou() ? ColorScheme.BRAND_ORANGE : ColorScheme.MEDIUM_GRAY_COLOR.brighter().brighter());
+
+        rowPanel.add(rsn, BorderLayout.WEST);
+        rowPanel.add(gains, BorderLayout.EAST);
+
+        return rowPanel;
     }
 
 }

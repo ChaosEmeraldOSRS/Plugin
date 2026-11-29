@@ -14,6 +14,7 @@ public class OTWEventRecord {
     String endsAt;
     String timeLeft;
     List<Standing> top;
+    Standing you;
 
     @Value
     public static class Standing {
@@ -22,5 +23,6 @@ public class OTWEventRecord {
         long gained;
         String gainedText;
         String place;
+        boolean isYou;
     }
 }
