@@ -12,11 +12,17 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
 
 @Slf4j
 @Singleton
 public class ImageLoader {
+
+    private static final Set<String> ALLOWED_IMAGE_HOSTS = Set.of(
+        "https://cdn.chaosemerald.cc/",
+        "https://chaosemerald.cc/"
+    );
 
     private final OkHttpClient httpClient;
 
@@ -28,6 +34,9 @@ public class ImageLoader {
     }
 
     public void load(String url, Consumer<BufferedImage> onLoaded){
+        if(url == null || ALLOWED_IMAGE_HOSTS.stream().noneMatch(url::startsWith))
+            return;
+
         BufferedImage cachedImage = imageCache.get(url);
         if(cachedImage != null) {
             SwingUtilities.invokeLater(() -> onLoaded.accept(cachedImage));
