@@ -1,5 +1,6 @@
 package cc.chaosemerald.panel.content;
 
+import cc.chaosemerald.ChaosEmeraldApiClient;
 import cc.chaosemerald.panel.data.EventRecord;
 import cc.chaosemerald.panel.data.ImageLoader;
 import net.runelite.client.ui.ColorScheme;
@@ -29,7 +30,7 @@ public class EventSection extends JPanel {
 
         JPanel eventDetails = new JPanel(new BorderLayout());
         eventDetails.setOpaque(false);
-        JLabel name = new JLabel(record.getTitle());
+        JLabel name = ChaosEmeraldApiClient.htmlDisabledLabel(record.getTitle());
         name.setFont(FontManager.getRunescapeBoldFont());
         name.setForeground(ColorScheme.LIGHT_GRAY_COLOR.brighter());
         eventDetails.add(name, BorderLayout.CENTER);
@@ -51,7 +52,7 @@ public class EventSection extends JPanel {
         String startsAtText = "Starts " + day + suffix + " "
                 + start.format(DateTimeFormatter.ofPattern("MMM h:mma", Locale.ENGLISH));
 
-        JLabel otwTimeLeft = new JLabel(startsAtText);
+        JLabel otwTimeLeft = ChaosEmeraldApiClient.htmlDisabledLabel(startsAtText);
         otwTimeLeft.setForeground(ColorScheme.MEDIUM_GRAY_COLOR.brighter().brighter());
         eventDetails.add(otwTimeLeft, BorderLayout.SOUTH);
 

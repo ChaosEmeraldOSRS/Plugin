@@ -1,5 +1,6 @@
 package cc.chaosemerald.panel.content;
 
+import cc.chaosemerald.ChaosEmeraldApiClient;
 import cc.chaosemerald.panel.data.DropRecord;
 import cc.chaosemerald.panel.data.ImageLoader;
 import net.runelite.client.ui.ColorScheme;
@@ -24,12 +25,12 @@ public class DropSection extends JPanel {
 
         JPanel dropDetails = new JPanel(new BorderLayout());
         dropDetails.setOpaque(false);
-        JLabel name = new JLabel(record.getItem());
+        JLabel name = ChaosEmeraldApiClient.htmlDisabledLabel(record.getItem());
         name.setFont(FontManager.getRunescapeBoldFont());
         name.setForeground(ColorScheme.LIGHT_GRAY_COLOR.brighter());
         dropDetails.add(name, BorderLayout.CENTER);
 
-        JLabel otwTimeLeft = new JLabel(record.getRsn() + " · " + record.getAgo());
+        JLabel otwTimeLeft = ChaosEmeraldApiClient.htmlDisabledLabel(record.getRsn() + " · " + record.getAgo());
         otwTimeLeft.setForeground(ColorScheme.MEDIUM_GRAY_COLOR.brighter().brighter());
         dropDetails.add(otwTimeLeft, BorderLayout.SOUTH);
 

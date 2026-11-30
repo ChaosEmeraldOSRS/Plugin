@@ -114,7 +114,6 @@ public class ChaosEmeraldApiClient {
         post("v1/xp", record);
     }
 
-
     public void sendClueCasketPayload(ClueCasketRecord record){
         post("v1/clue-casket", record);
     }
@@ -264,4 +263,17 @@ public class ChaosEmeraldApiClient {
         return record;
     }
 
+    public static JLabel htmlDisabledLabel(String text){
+        return htmlDisabledLabel(text, SwingConstants.LEADING);
+    }
+
+    public static JLabel htmlDisabledLabel(String text, int xAlignment){
+        JLabel label = new JLabel();
+
+        label.putClientProperty("html.disable", Boolean.TRUE);
+        label.setText(text);
+        label.setHorizontalAlignment(xAlignment);
+
+        return label;
+    }
 }

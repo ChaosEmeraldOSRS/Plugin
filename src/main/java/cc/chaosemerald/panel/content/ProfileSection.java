@@ -1,5 +1,6 @@
 package cc.chaosemerald.panel.content;
 
+import cc.chaosemerald.ChaosEmeraldApiClient;
 import cc.chaosemerald.panel.data.ImageLoader;
 import cc.chaosemerald.panel.data.ProfileRecord;
 import net.runelite.client.ui.ColorScheme;
@@ -25,7 +26,7 @@ public class ProfileSection extends JPanel {
 
         boolean profileFound = profile.isFound();
 
-        JLabel name = new JLabel(profile.getRsn());
+        JLabel name = ChaosEmeraldApiClient.htmlDisabledLabel(profile.getRsn());
         name.setFont(FontManager.getRunescapeBoldFont());
         name.setForeground(ColorScheme.LIGHT_GRAY_COLOR.brighter());
         if(profileFound) {
@@ -53,9 +54,9 @@ public class ProfileSection extends JPanel {
 
         JLabel favourDetail;
         if(profileFound){
-            favourDetail = new JLabel(favour + " Favour · " + (nextRankFavour - favour) + " to rank up");
+            favourDetail = ChaosEmeraldApiClient.htmlDisabledLabel(favour + " Favour · " + (nextRankFavour - favour) + " to rank up");
         }else{
-            favourDetail = new JLabel(statusText);
+            favourDetail = ChaosEmeraldApiClient.htmlDisabledLabel(statusText);
         }
         favourDetail.setForeground(ColorScheme.MEDIUM_GRAY_COLOR.brighter().brighter());
         playerDetails.add(favourDetail, BorderLayout.SOUTH);
@@ -78,9 +79,17 @@ public class ProfileSection extends JPanel {
         if(profileFound) {
             JPanel south = new JPanel(new BorderLayout(4, 4));
             south.setOpaque(false);
+
             ProgressBar bar = new ProgressBar();
-            bar.setMaximumValue(24);
-            bar.setValue(4);
+
+            for(Component c : bar.getComponents()){
+                if(c instanceof JLabel){
+                    ((JLabel) c).putClientProperty("html.disable", Boolean.TRUE);
+                }
+            }
+
+            bar.setMaximumValue(100);
+            bar.setValue(percent);
             bar.setLeftLabel(currentRank);
             bar.setCenterLabel(percent + "%");
             bar.setRightLabel(nextRank);

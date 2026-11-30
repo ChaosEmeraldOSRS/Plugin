@@ -1,5 +1,6 @@
 package cc.chaosemerald.panel.content;
 
+import cc.chaosemerald.ChaosEmeraldApiClient;
 import cc.chaosemerald.panel.data.ImageLoader;
 import cc.chaosemerald.panel.data.OTWEventRecord;
 import net.runelite.client.ui.ColorScheme;
@@ -24,12 +25,12 @@ public class OTWSection extends JPanel {
 
         JPanel eventDetails = new JPanel(new BorderLayout());
         eventDetails.setOpaque(false);
-        JLabel name = new JLabel(record.getTitle());
+        JLabel name = ChaosEmeraldApiClient.htmlDisabledLabel(record.getTitle());
         name.setFont(FontManager.getRunescapeBoldFont());
         name.setForeground(ColorScheme.LIGHT_GRAY_COLOR.brighter());
         eventDetails.add(name, BorderLayout.CENTER);
 
-        JLabel otwTimeLeft = new JLabel(record.getSubject() + " · " + record.getTimeLeft());
+        JLabel otwTimeLeft = ChaosEmeraldApiClient.htmlDisabledLabel(record.getSubject() + " · " + record.getTimeLeft());
         otwTimeLeft.setForeground(ColorScheme.MEDIUM_GRAY_COLOR.brighter().brighter());
         eventDetails.add(otwTimeLeft, BorderLayout.SOUTH);
 
@@ -75,10 +76,10 @@ public class OTWSection extends JPanel {
         rowPanel.setBorder(new EmptyBorder(2, 4, 2, 4));
         rowPanel.setBackground(ColorScheme.DARK_GRAY_COLOR);
 
-        JLabel rsn = new JLabel(row.getRank() + ". " + row.getRsn());
+        JLabel rsn = ChaosEmeraldApiClient.htmlDisabledLabel(row.getRank() + ". " + row.getRsn());
         rsn.setForeground(row.isYou() ? ColorScheme.BRAND_ORANGE : ColorScheme.LIGHT_GRAY_COLOR.brighter());
 
-        JLabel gains = new JLabel(row.getGainedText());
+        JLabel gains = ChaosEmeraldApiClient.htmlDisabledLabel(row.getGainedText());
         gains.setForeground(row.isYou() ? ColorScheme.BRAND_ORANGE : ColorScheme.MEDIUM_GRAY_COLOR.brighter().brighter());
 
         rowPanel.add(rsn, BorderLayout.WEST);
