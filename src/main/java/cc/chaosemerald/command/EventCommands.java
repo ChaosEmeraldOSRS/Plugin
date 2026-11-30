@@ -119,6 +119,6 @@ public class EventCommands {
 
         String in = days > 0 ? days + "d " + hours  + "h" : hours > 0 ? hours + "h " + minutes + "m" : minutes + "m";
 
-        return " in " + in;
+        return "in " + in;
     }
 }
